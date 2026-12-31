@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>বাংলা হিসাব</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f3f4f6; color: #111827; }
+    header { background: #0f766e; color: #fff; padding: 16px; text-align: center; }
+    .wrap { max-width: 520px; margin: 16px auto; padding: 0 12px; }
+    .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+    input, button { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 8px; border-radius: 8px; font-size: 15px; }
+    input { border: 1px solid #cbd5e1; }
+    button { border: 0; background: #0f766e; color: #fff; font-weight: bold; cursor: pointer; }
+    .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e5e7eb; }
+    .total { font-size: 18px; font-weight: bold; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h2>বাংলা হিসাব</h2>
+    <p>দৈনন্দিন খরচের সহজ অ্যাপ</p>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <input id="note" type="text" placeholder="কিসের খরচ (যেমন: নাস্তা, রিকশা)" />
+      <input id="amount" type="number" placeholder="টাকার পরিমাণ (যেমন: 120)" />
+      <button onclick="addItem()">হিসাবে যোগ করুন</button>
+      <div class="total">মোট খরচ: ৳<span id="total">0</span></div>
+    </div>
+    <div class="card" id="list"></div>
+  </div>
+  <script>
+    const key = "bangla_hisab_items_v1";
+    let items = JSON.parse(localStorage.getItem(key) || "[]");
+    function render() {
+      const list = document.getElementById("list");
+      let sum = 0;
+      list.innerHTML = items.length ? "" : "<p>এখনো কোনো হিসাব যোগ করা হয়নি।</p>";
+      items.forEach((it) => {
+        sum += Number(it.amount || 0);
+        list.innerHTML += `<div class="row"><span>${it.note}</span><strong>৳${it.amount}</strong></div>`;
+      });
+      document.getElementById("total").textContent = sum;
+    }
+    function addItem() {
+      const note = document.getElementById("note").value.trim();
+      const amount = Number(document.getElementById("amount").value);
+      if (!note || !amount) return;
+      items.unshift({ note, amount });
+      localStorage.setItem(key, JSON.stringify(items));
+      document.getElementById("note").value = "";
+      document.getElementById("amount").value = "";
+      render();
+    }
+    render();
+  </script>
+</body>
+</html>
