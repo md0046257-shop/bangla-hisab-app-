@@ -1,61 +1,264 @@
-<!doctype html>
+ <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#0f766e" />
-  <link rel="manifest" href="./manifest.json" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>বাংলা হিসাব</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; background: #f3f4f6; color: #111827; }
-    header { background: #0f766e; color: #fff; padding: 16px; text-align: center; }
-    .wrap { max-width: 520px; margin: 16px auto; padding: 0 12px; }
-    .card { background: #fff; border-radius: 10px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
-    input, button { width: 100%; box-sizing: border-box; padding: 10px; margin-top: 8px; border-radius: 8px; font-size: 15px; }
-    input { border: 1px solid #cbd5e1; }
-    button { border: 0; background: #0f766e; color: #fff; font-weight: bold; cursor: pointer; }
-    .row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e5e7eb; }
-    .total { font-size: 18px; font-weight: bold; margin-top: 10px; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f3f4f6; color: #111827; }
+    header { background: #0f766e; color: #fff; text-align: center; padding: 20px 16px; }
+    header h1 { margin: 0; font-size: 28px; }
+    header p { margin: 6px 0 0; opacity: 0.95; }
+    .container { max-width: 540px; margin: 16px auto; padding: 0 14px 40px; }
+    .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    input, select, button { width: 100%; padding: 12px; border-radius: 10px; font-size: 16px; margin-bottom: 10px; }
+    input, select { border: 1px solid #d1d5db; background: #fff; }
+    button { border: none; cursor: pointer; font-weight: 600; }
+    .btn-primary { background: #0f766e; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; width: auto; padding: 7px 12px; font-size: 13px; margin: 0; border-radius: 8px; }
+    .btn-secondary { background: #e5e7eb; color: #111827; width: auto; padding: 9px 12px; font-size: 14px; margin: 0; border-radius: 8px; }
+    .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .filters select { margin-bottom: 0; padding: 9px 10px; font-size: 14px; }
+    .summary-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .total { font-size: 20px; font-weight: 700; margin: 0; }
+    .count { font-size: 13px; color: #4b5563; }
+    .item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #e5e7eb; gap: 10px; }
+    .item:last-child { border-bottom: none; }
+    .item-meta { font-size: 12px; color: #6b7280; margin-top: 2px; }
+    .item-right { display: flex; align-items: center; gap: 10px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .empty { text-align: center; color: #6b7280; padding: 14px 0; }
   </style>
 </head>
 <body>
   <header>
-    <h2>বাংলা হিসাব</h2>
-    <p>দৈনন্দিন খরচের সহজ অ্যাপ</p>
+    <h1>বাংলা হিসাব</h1>
+    <p>দৈনন্দিন খরচের সহজ অ্যাপ (১০ বছরের হিসাব)</p>
   </header>
-  <div class="wrap">
+
+  <div class="container">
     <div class="card">
-      <input id="note" type="text" placeholder="কিসের খরচ (যেমন: নাস্তা, রিকশা)" />
-      <input id="amount" type="number" placeholder="টাকার পরিমাণ (যেমন: 120)" />
-      <button onclick="addItem()">হিসাবে যোগ করুন</button>
-      <div class="total">মোট খরচ: ৳<span id="total">0</span></div>
+      <form id="expenseForm">
+        <input type="text" id="title" placeholder="কিসের খরচ (যেমন: নাস্তা, রিকশা)" required />
+        <input type="number" id="amount" placeholder="টাকার পরিমাণ (যেমন: 120)" min="1" step="any" required />
+        <input type="date" id="date" required />
+        <button type="submit" class="btn-primary">হিসাবে যোগ করুন</button>
+      </form>
+
+      <div class="filters">
+        <select id="yearFilter">
+          <option value="all">সব বছর</option>
+        </select>
+        <select id="monthFilter">
+          <option value="all">সব মাস</option>
+        </select>
+      </div>
+
+      <div class="summary-row">
+        <div class="total" id="totalText">মোট খরচ: ৳০</div>
+        <div class="count" id="countText">০টি এন্ট্রি</div>
+      </div>
+
+      <div class="toolbar">
+        <button type="button" class="btn-secondary" id="exportBtn">ব্যাকআপ ডাউনলোড</button>
+        <label class="btn-secondary" for="importFile" style="display:inline-flex;align-items:center;cursor:pointer;">ব্যাকআপ লোড</label>
+        <input type="file" id="importFile" accept="application/json" style="display:none;" />
+        <button type="button" class="btn-secondary" id="resetBtn">সব রিসেট</button>
+      </div>
     </div>
-    <div class="card" id="list"></div>
+
+    <div class="card" id="listCard"></div>
   </div>
+
   <script>
-    const key = "bangla_hisab_items_v1";
-    let items = JSON.parse(localStorage.getItem(key) || "[]");
+    const STORAGE_KEY = 'bangla_hisab_expenses_v1';
+    const form = document.getElementById('expenseForm');
+    const titleInput = document.getElementById('title');
+    const amountInput = document.getElementById('amount');
+    const dateInput = document.getElementById('date');
+    const yearFilter = document.getElementById('yearFilter');
+    const monthFilter = document.getElementById('monthFilter');
+    const totalText = document.getElementById('totalText');
+    const countText = document.getElementById('countText');
+    const listCard = document.getElementById('listCard');
+    const exportBtn = document.getElementById('exportBtn');
+    const importFile = document.getElementById('importFile');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const today = new Date();
+    dateInput.value = today.toISOString().slice(0, 10);
+
+    // গত ৫ বছর + বর্তমান + সামনের ৪ বছর = ১০ বছরের রেঞ্জ
+    const currentYear = today.getFullYear();
+    const tenYearRange = Array.from({ length: 10 }, (_, i) => String(currentYear - 5 + i));
+
+    function loadExpenses() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveExpenses(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function formatMoney(num) {
+      return '৳' + Number(num || 0).toLocaleString('bn-BD');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function buildFilters(items) {
+      const dataYears = items.map(i => (i.date || '').slice(0, 4)).filter(Boolean);
+      const years = [...new Set([...tenYearRange, ...dataYears])].sort().reverse();
+      const prevYear = yearFilter.value;
+
+      yearFilter.innerHTML = '<option value="all">সব বছর</option>' +
+        years.map(y => `<option value="${y}">${y} সাল</option>`).join('');
+      if ([...yearFilter.options].some(o => o.value === prevYear)) {
+        yearFilter.value = prevYear;
+      }
+
+      const yearItems = yearFilter.value === 'all'
+        ? items
+        : items.filter(i => (i.date || '').startsWith(yearFilter.value + '-'));
+      const months = [...new Set(yearItems.map(i => (i.date || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+      const prevMonth = monthFilter.value;
+
+      monthFilter.innerHTML = '<option value="all">সব মাস</option>' +
+        months.map(m => `<option value="${m}">${m}</option>`).join('');
+      if ([...monthFilter.options].some(o => o.value === prevMonth)) {
+        monthFilter.value = prevMonth;
+      }
+    }
+
     function render() {
-      const list = document.getElementById("list");
-      let sum = 0;
-      list.innerHTML = items.length ? "" : "<p>এখনো কোনো হিসাব যোগ করা হয়নি।</p>";
-      items.forEach((it) => {
-        sum += Number(it.amount || 0);
-        list.innerHTML += `<div class="row"><span>${it.note}</span><strong>৳${it.amount}</strong></div>`;
-      });
-      document.getElementById("total").textContent = sum;
+      const items = loadExpenses();
+      buildFilters(items);
+
+      let filtered = items;
+      if (yearFilter.value !== 'all') {
+        filtered = filtered.filter(i => (i.date || '').startsWith(yearFilter.value + '-'));
+      }
+      if (monthFilter.value !== 'all') {
+        filtered = filtered.filter(i => (i.date || '').startsWith(monthFilter.value));
+      }
+
+      const total = filtered.reduce((sum, i) => sum + Number(i.amount || 0), 0);
+      totalText.textContent = 'মোট খরচ: ' + formatMoney(total);
+      countText.textContent = filtered.length.toLocaleString('bn-BD') + 'টি এন্ট্রি';
+
+      if (!filtered.length) {
+        listCard.innerHTML = '<div class="empty">এই ফিল্টারে কোনো হিসাব নেই।</div>';
+        return;
+      }
+
+      listCard.innerHTML = filtered.map(item => `
+        <div class="item">
+          <div>
+            <div><strong>${escapeHtml(item.title)}</strong></div>
+            <div class="item-meta">${escapeHtml(item.date || '')}</div>
+          </div>
+          <div class="item-right">
+            <strong>${formatMoney(item.amount)}</strong>
+            <button type="button" class="btn-danger" onclick="deleteExpense('${item.id}')">ডিলিট</button>
+          </div>
+        </div>
+      `).join('');
     }
-    function addItem() {
-      const note = document.getElementById("note").value.trim();
-      const amount = Number(document.getElementById("amount").value);
-      if (!note || !amount) return;
-      items.unshift({ note, amount });
-      localStorage.setItem(key, JSON.stringify(items));
-      document.getElementById("note").value = "";
-      document.getElementById("amount").value = "";
+
+    window.deleteExpense = function(id) {
+      if (!confirm('এই হিসাবটি ডিলিট করতে চান?')) return;
+      const items = loadExpenses().filter(i => i.id !== id);
+      saveExpenses(items);
       render();
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = titleInput.value.trim();
+      const amount = Number(amountInput.value);
+      const date = dateInput.value;
+      if (!title || !amount || amount <= 0 || !date) return;
+
+      const items = loadExpenses();
+      items.unshift({
+        id: String(Date.now()) + '-' + Math.random().toString(36).slice(2, 6),
+        title,
+        amount,
+        date
+      });
+      saveExpenses(items);
+
+      titleInput.value = '';
+      amountInput.value = '';
+      render();
+    });
+
+    yearFilter.addEventListener('change', () => {
+      monthFilter.value = 'all';
+      render();
+    });
+    monthFilter.addEventListener('change', render);
+
+    exportBtn.addEventListener('click', () => {
+      const data = JSON.stringify(loadExpenses(), null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'bangla-hisab-10-years-backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    importFile.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(String(reader.result || '[]'));
+          if (!Array.isArray(imported)) throw new Error('Invalid');
+          const existing = loadExpenses();
+          const map = new Map();
+          [...existing, ...imported].forEach(item => {
+            if (item && item.id) map.set(item.id, item);
+          });
+          saveExpenses([...map.values()]);
+          render();
+          alert('ব্যাকআপ সফলভাবে লোড হয়েছে।');
+        } catch {
+          alert('সঠিক ব্যাকআপ ফাইল নির্বাচন করুন।');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    resetBtn.addEventListener('click', () => {
+      if (!confirm('সব বছরের হিসাব মুছে ফেলতে চান?')) return;
+      saveExpenses([]);
+      render();
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
+
     render();
   </script>
 </body>
 </html>
+
