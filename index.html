@@ -259,6 +259,20 @@
 
     render();
   </script>
+<div id="installBox" style="position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:9999;background:#0f766e;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,0.2);display:flex;gap:10px;align-items:center;">
+  <button id="installAppBtn" type="button" style="background:#fff;color:#0f766e;border:none;padding:8px 14px;border-radius:8px;font-weight:bold;cursor:pointer;">অ্যাপ ইনস্টল করুন</button>
+  <span id="installNote" style="font-size:12px;display:none;">Chrome-এ খুলে ⋮ মেনু থেকে Add to Home screen চাপুন</span>
+</div>
+<script>
+  let deferredInstallPrompt = null;
+  const installAppBtn = document.getElementById('installAppBtn');
+  const installNote = document.getElementById('installNote');
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; });
+  installAppBtn.addEventListener('click', async () => {
+    if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; }
+    else { installNote.style.display = 'inline'; }
+  });
+</script>
 </body>
 </html>
 
